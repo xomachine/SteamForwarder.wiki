@@ -1,0 +1,22 @@
+General scheme of calling convention interaction
+------------------------------------------------
+
++----------------------------+------------------------------+------------------------------+
+|Windows side                | SteamForwarder               | Linux side                   |
++============================+==============================+==============================+
+| Pushes call arguments to   | Does not know how much args  | Expects call arguments in    |
+| the stack                  | were pushed to the stack     | the stack                    |
++----------------------------+------------------------------+------------------------------+
+| Sets the object pointer to | Stores ECX to the stack and  | Expects the object pointer at|
+| the ECX register           | pops it after the call       | the top of the stack         |
++----------------------------+------------------------------+------------------------------+
+| Expects callee to cleanup  | Should cleanup the stack but | Expects caller to cleanup    |
+| the stack after call       | does not know about call args| the stack after call         |
+|                            | without headers              |                              |
++----------------------------+------------------------------+------------------------------+
+
+**The problem**: to figure out the call arguments count without headers.
+
+Now a lot of this work are done by WINE, but such approach requires steam api headers of the certain version (the same version with steam_api.dll used in the game).
+It would be nice to obtain the information about call arguments from stack or somewhere else at runtime and use it to convert the calling conventions. If it will be possible, the original problem with obtaining headers of certain version will be reduced to the obtaining libsteam_api.so of certain version.
+
