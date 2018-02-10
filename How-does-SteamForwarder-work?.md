@@ -37,3 +37,7 @@ There is another way to download the game by downloading directly from steam dep
 * (Only for steamcmd) making the steamclient.so link to the target download directory
 * Sending `download_depot` commands for each depot and waiting for the download completion
 * Moving downloaded files to target game directory
+
+## How does SteamForwarder interact with windows game?
+
+The short answer: like WINE does. SteamForwarder doing one simple thing - implements wine builtin library. You may notice that all dll libraries in wine can be used in one of two modes: builtin and native. Native means that wine will try to find actual windows dll file and load it. In builtin mode the library will be loaded from wine internal library representation: `<library>.dll.so` and all calls to that library will be handled by wine and transformed to the linux library calls. All WinAPI core libraries like `kernel32.dll` are used in builtin mode. So we can select builtin mode for `steam_api.dll` and wine will route all calls to `steam_api.dll.so` and the game will not notice any difference. The `steam_api.dll.so` implemented via SteamForwarder in its turn calls `libsteam_api.so` library in the same way that the game calls `steam_api.dll`, but using the linux call conventions. The call convention conversion process deserves its own article and won't be described here.
